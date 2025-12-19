@@ -1,0 +1,162 @@
+#define _CRT_SECURE_NO_WARNINGS
+
+#include <iostream>
+#include<string>
+
+using namespace std;
+class RezervareBilet {
+private:
+	const int cod;
+	float pretBilet;
+	int rand;
+	char loc;
+
+public:
+
+	RezervareBilet():cod(1)
+	{
+		pretBilet = 0;
+		rand = 0;
+		loc = 'A';
+	}
+
+	RezervareBilet(int cod, float pretBilet, int rand, char loc): cod(cod)
+	{
+		this->pretBilet = pretBilet;
+		this->rand = rand;
+		this->loc = loc;
+	}
+
+	int getCod() const {
+		return cod;
+	}
+
+	RezervareBilet(const RezervareBilet& r) : cod(r.cod)
+	{
+		this->pretBilet = r.pretBilet;
+		this->rand = r.rand;
+		this->loc = r.loc;
+	}
+
+	RezervareBilet& operator=(const RezervareBilet& r)
+	{
+		if (this != &r) {
+			this->pretBilet = r.pretBilet;
+			this->rand = r.rand;
+			this->loc = r.loc;
+		}
+		return *this;
+	}
+
+	bool operator!=(const RezervareBilet& r) const
+	{
+		return this->cod != r.cod || this->loc != r.loc || this->pretBilet != r.pretBilet || this->rand != r.rand;
+	}
+
+	RezervareBilet operator++(int)
+	{
+		RezervareBilet temp = *this;
+		this->pretBilet++;
+		return temp;
+	}
+
+	friend ostream& operator<<(ostream& out, const RezervareBilet& r)
+	{
+		out << r.cod << r.pretBilet << r.rand << r.loc << endl;
+		return out;
+	}
+
+};
+
+class Zbor {
+private:
+	RezervareBilet** rezervari;
+	int nrRezervari;
+
+public:
+	Zbor() {
+		rezervari = nullptr;
+		nrRezervari = 0;
+	}
+
+	Zbor(const Zbor& z) {
+		nrRezervari = z.nrRezervari;
+		rezervari = new RezervareBilet * [nrRezervari];
+		for (int i = 0; i < nrRezervari; i++) {
+			rezervari[i] = new RezervareBilet(*z.rezervari[i]);
+		}
+	}
+
+	
+	Zbor& operator=(const Zbor& z) {
+		if (this != &z) {
+			for (int i = 0; i < nrRezervari; i++)
+				delete rezervari[i];
+			delete[] rezervari;
+
+			nrRezervari = z.nrRezervari;
+			rezervari = new RezervareBilet * [nrRezervari];
+			for (int i = 0; i < nrRezervari; i++) {
+				rezervari[i] = new RezervareBilet(*z.rezervari[i]);
+			}
+		}
+		return *this;
+	}
+
+	
+	~Zbor() {
+		for (int i = 0; i < nrRezervari; i++)
+			delete rezervari[i];
+		delete[] rezervari;
+	}
+
+	void adaugaRezervare(const RezervareBilet& r) {
+		for (int i = 0; i < nrRezervari; i++) {
+			if (rezervari[i]->getCod() == r.getCod()) {
+				return; 
+			}
+		}
+
+		
+		RezervareBilet** nou = new RezervareBilet * [nrRezervari + 1];
+		for (int i = 0; i < nrRezervari; i++)
+			nou[i] = rezervari[i];
+
+		nou[nrRezervari] = new RezervareBilet(r);
+		delete[] rezervari;
+		rezervari = nou;
+		nrRezervari++;
+	}
+
+	friend ostream& operator<<(ostream& out, const Zbor& z) {
+		out << "Zborul are " << z.nrRezervari << " rezervari:\n";
+		for (int i = 0; i < z.nrRezervari; i++) {
+			out << *z.rezervari[i];
+		}
+		return out;
+	}
+};
+
+int main()
+{
+	RezervareBilet r1(102, 105.4, 12, 'B'), r2(r1);
+	if (r1 != r2)
+	{
+		cout << "\nRezervarile au toate campurile diferite";
+
+	}
+	cout << r1;
+	r1++;
+	cout << r1;
+
+	RezervareBilet r3(102, 200, 5, 'C'); 
+
+	Zbor z;
+	z.adaugaRezervare(r1);
+	z.adaugaRezervare(r2);
+	z.adaugaRezervare(r3); 
+
+	cout << z;
+}
+
+
